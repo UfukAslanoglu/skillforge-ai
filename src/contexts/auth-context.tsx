@@ -73,7 +73,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { name } },
+      options: {
+        data: { name },
+        // Explicit redirect target so confirmation emails always send the
+        // user back to whichever domain SkillForge AI is actually running
+        // on, regardless of the Supabase project's shared "Site URL"
+        // default (which may point at a different app using the same
+        // Supabase project).
+        emailRedirectTo: window.location.origin,
+      },
     });
     if (error) throw error;
     return { needsEmailConfirmation: !data.session };

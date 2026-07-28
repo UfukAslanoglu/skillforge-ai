@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
+import { useRequireAuth } from "@/hooks/use-require-auth";
 import { rowToTask, taskToInsertRow, taskPatchToUpdateRow } from "@/features/tasks/map";
 import type { Task } from "@/types";
 
@@ -10,6 +11,7 @@ export function useTasks() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const userId = user?.id;
+  const requireAuth = useRequireAuth();
 
   const query = useQuery({
     queryKey: [...QUERY_KEY, userId],
@@ -54,8 +56,8 @@ export function useTasks() {
   return {
     items: query.data ?? [],
     isLoading: query.isLoading,
-    add: (task: Task) => addMutation.mutate(task),
-    update: (id: string, patch: Partial<Task>) => updateMutation.mutate({ id, patch }),
-    remove: (id: string) => removeMutation.mutate(id),
+    add: (task: Task) => requireAuth(() => addMutation.mutate(task)),
+    update: (id: string, patch: Partial<Task>) => requireAuth(() => updateMutation.mutate({ id, patch })),
+    remove: (id: string) => requireAuth(() => removeMutation.mutate(id)),
   };
 }

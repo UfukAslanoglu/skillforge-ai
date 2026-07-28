@@ -91,20 +91,28 @@ export function Topbar({ onOpenMobileNav, onOpenCommandPalette }: TopbarProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
             <DropdownMenuLabel className="flex flex-col gap-0.5">
-              <span className="text-sm font-medium text-foreground">{user?.name ?? "Guest"}</span>
+              <span className="text-sm font-medium text-foreground">{user?.name ?? t.common.guest}</span>
               <span className="text-xs font-normal text-muted-foreground">{user?.email}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link to="/profile"><UserCircle className="h-4 w-4" /> {t.nav.profile}</Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link to="/settings"><Settings className="h-4 w-4" /> {t.nav.settings}</Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={signOut} className="text-destructive focus:text-destructive">
-              <LogOut className="h-4 w-4" /> {t.common.signOut}
-            </DropdownMenuItem>
+            {user ? (
+              <>
+                <DropdownMenuItem asChild>
+                  <Link to="/profile"><UserCircle className="h-4 w-4" /> {t.nav.profile}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/settings"><Settings className="h-4 w-4" /> {t.nav.settings}</Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={signOut} className="text-destructive focus:text-destructive">
+                  <LogOut className="h-4 w-4" /> {t.common.signOut}
+                </DropdownMenuItem>
+              </>
+            ) : (
+              <DropdownMenuItem asChild>
+                <Link to="/login"><UserCircle className="h-4 w-4" /> {t.auth.signIn}</Link>
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

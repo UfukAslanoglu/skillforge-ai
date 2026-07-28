@@ -17,7 +17,8 @@ import { seedAchievements, seedExperience } from "@/lib/seed-data";
 import { xpProgressPercent } from "@/lib/gamification";
 import { getInitials, formatCompactNumber } from "@/lib/format";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Briefcase } from "lucide-react";
+import { Briefcase, UserCircle2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/hooks/use-language";
 import { formatTemplate } from "@/lib/i18n";
 
@@ -26,8 +27,22 @@ export function ProfilePage() {
   const { items: projects } = useProjects();
   const { t } = useLanguage();
   const [editOpen, setEditOpen] = useState(false);
+  const navigate = useNavigate();
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <div>
+        <PageHeader title={t.profile.title} description={t.profile.subtitle} />
+        <EmptyState
+          icon={UserCircle2}
+          title={t.auth.guestPromptTitle}
+          description={t.auth.guestPromptDesc}
+          actionLabel={t.auth.signIn}
+          onAction={() => navigate("/login")}
+        />
+      </div>
+    );
+  }
 
   const featuredProjects = projects.slice(0, 3);
 

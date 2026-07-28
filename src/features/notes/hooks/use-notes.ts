@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
+import { useRequireAuth } from "@/hooks/use-require-auth";
 import { rowToNote, noteToInsertRow, notePatchToUpdateRow } from "@/features/notes/map";
 import type { Note } from "@/types";
 
@@ -10,6 +11,7 @@ export function useNotes() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const userId = user?.id;
+  const requireAuth = useRequireAuth();
 
   const query = useQuery({
     queryKey: [...QUERY_KEY, userId],
@@ -54,8 +56,8 @@ export function useNotes() {
   return {
     items: query.data ?? [],
     isLoading: query.isLoading,
-    add: (note: Note) => addMutation.mutate(note),
-    update: (id: string, patch: Partial<Note>) => updateMutation.mutate({ id, patch }),
-    remove: (id: string) => removeMutation.mutate(id),
+    add: (note: Note) => requireAuth(() => addMutation.mutate(note)),
+    update: (id: string, patch: Partial<Note>) => requireAuth(() => updateMutation.mutate({ id, patch })),
+    remove: (id: string) => requireAuth(() => removeMutation.mutate(id)),
   };
 }

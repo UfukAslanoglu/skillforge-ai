@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
+import { useRequireAuth } from "@/hooks/use-require-auth";
 import { seedRoadmap } from "@/lib/seed-data";
 
 const QUERY_KEY = ["roadmap-progress"];
@@ -10,6 +11,7 @@ export function useRoadmapProgress() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const userId = user?.id;
+  const requireAuth = useRequireAuth();
 
   const query = useQuery({
     queryKey: [...QUERY_KEY, userId],
@@ -52,7 +54,7 @@ export function useRoadmapProgress() {
     [completedIds, flatLessons]
   );
 
-  const toggleLesson = useCallback((lessonId: string) => toggleMutation.mutate(lessonId), [toggleMutation]);
+  const toggleLesson = useCallback((lessonId: string) => requireAuth(() => toggleMutation.mutate(lessonId)), [toggleMutation, requireAuth]);
 
   const milestoneProgress = useCallback(
     (milestoneId: string) => {

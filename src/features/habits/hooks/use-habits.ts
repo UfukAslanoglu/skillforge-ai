@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
+import { useRequireAuth } from "@/hooks/use-require-auth";
 import { rowsToHabit, habitToInsertRow, todayDateOnly } from "@/features/habits/map";
 import { isSameDay } from "@/features/habits/utils";
 import type { Habit } from "@/types";
@@ -11,6 +12,7 @@ export function useHabits() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const userId = user?.id;
+  const requireAuth = useRequireAuth();
 
   const query = useQuery({
     queryKey: [...QUERY_KEY, userId],
@@ -70,9 +72,9 @@ export function useHabits() {
   return {
     items: query.data ?? [],
     isLoading: query.isLoading,
-    add: (habit: Habit) => addMutation.mutate(habit),
-    remove: (id: string) => removeMutation.mutate(id),
-    toggleToday: (id: string) => toggleTodayMutation.mutate(id),
+    add: (habit: Habit) => requireAuth(() => addMutation.mutate(habit)),
+    remove: (id: string) => requireAuth(() => removeMutation.mutate(id)),
+    toggleToday: (id: string) => requireAuth(() => toggleTodayMutation.mutate(id)),
     isSameDay,
   };
 }

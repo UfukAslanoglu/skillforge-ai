@@ -1,6 +1,8 @@
-import { LogOut, Monitor, Moon, Sun } from "lucide-react";
+import { LogOut, Monitor, Moon, Sun, UserCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
 import { PageHeader } from "@/components/shared/page-header";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -38,7 +40,22 @@ export function SettingsPage() {
     projectDeadlines: false,
   });
 
-  if (!user) return null;
+  const navigate = useNavigate();
+
+  if (!user) {
+    return (
+      <div>
+        <PageHeader title={t.settings.title} description={t.settings.subtitle} />
+        <EmptyState
+          icon={UserCircle2}
+          title={t.auth.guestPromptTitle}
+          description={t.auth.guestPromptDesc}
+          actionLabel={t.auth.signIn}
+          onAction={() => navigate("/login")}
+        />
+      </div>
+    );
+  }
 
   const toggleNotification = (key: keyof NotificationPrefs) => {
     setNotifications((prev) => ({ ...prev, [key]: !prev[key] }));
